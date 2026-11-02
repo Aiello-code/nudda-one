@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>michel</title>
+    <meta name="description" content="A browser mock-up of Michel, a small desk robot who keeps an eye on you and keeps nothing else.">
+    <link rel="icon" href="/static/michel/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/michel/michel.css">
+    <script type="module" src="/static/michel/app.js"></script>
+</head>
+<body>
+    <header>
+        <a class="wordmark" href="/michel"><img src="/static/michel/logo.svg" alt="" width="34" height="34">michel</a>
+        <a class="back" href="/">jamespelosi.com</a>
+    </header>
+
+    <main>
+        <section class="stage" aria-label="Michel">
+            <div id="robot-slot">
+                <div class="robot" id="robot" data-mood="Endormi">
+                    <div class="lens" aria-hidden="true"></div>
+                    <div class="bezel">
+                        <canvas id="eyes" width="200" height="200" role="img" aria-label="Michel’s face: Endormi"></canvas>
+                    </div>
+                    <div class="buzz" aria-hidden="true"></div>
+                    <button class="push" id="button" type="button"
+                            aria-label="Michel’s button. Hold for one second to start or end a session. Tap to say you’re working."></button>
+                </div>
+            </div>
+            <p class="mood" id="mood-name">Endormi</p>
+            <p class="mood-line" id="mood-line">Hold the button to wake him.</p>
+            <p class="status" id="status" role="status"></p>
+            <button class="ghost" id="pop-out" type="button" hidden>Keep him on top of other windows</button>
+        </section>
+
+        <section class="words">
+            <h1>Keeps an eye on you. Keeps nothing else.</h1>
+            <p class="intro">Michel is a small desk robot who watches you work and gives you a look when you drift. This is his mock-up, running on your webcam.</p>
+
+            <section id="rapport" class="rapport" hidden aria-label="Rapport">
+                <h2>Rapport</h2>
+                <dl>
+                    <div><dt>Minutes focused</dt><dd id="r-focused">0</dd></div>
+                    <div><dt>Session minutes</dt><dd id="r-length">0</dd></div>
+                    <div><dt>Nudges</dt><dd id="r-nudges">0</dd></div>
+                    <div><dt>False alarms</dt><dd id="r-false">0</dd></div>
+                </dl>
+                <p id="r-trips"></p>
+                <details>
+                    <summary>Usage report</summary>
+                    <pre id="r-usage"></pre>
+                </details>
+                <button class="ghost" id="download" type="button">Download the session numbers (CSV)</button>
+            </section>
+
+            <h2>How to use him</h2>
+            <ul class="steps">
+                <li><strong>Hold</strong> the coral button, or the space bar, for a second to start a session. Hold again to end it.</li>
+                <li><strong>Tap</strong> it to say “I’m working” if he’s got you wrong.</li>
+                <li>Keep him in view. Drag this tab into its own small window, beside your work.</li>
+            </ul>
+
+            <h2>What gets a look</h2>
+            <table>
+                <tbody>
+                    <tr><th scope="row">Phone in hand, or head down at it</th><td>30 s</td></tr>
+                    <tr><th scope="row">Looking away from the screen</th><td>60 s</td></tr>
+                    <tr><th scope="row">Eyes closed, or head on the desk</th><td>20 s</td></tr>
+                    <tr><th scope="row">Away from your desk</th><td>5 min</td></tr>
+                </tbody>
+            </table>
+
+            <h2>What he does with what he sees</h2>
+            <ul class="facts">
+                <li>He runs in your browser, on your device.</li>
+                <li>No pictures saved, shown or sent.</li>
+                <li>The camera is on only during a session.</li>
+                <li>Once he’s awake, turn off your Wi-Fi. He won’t notice.</li>
+                <li>Session numbers stay in this tab unless you download them.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <span class="signoff">Surveiller et finir.</span>
+        <a href="/static/michel/THIRD-PARTY-NOTICES.txt">Third-party notices</a>
+    </footer>
+
+    <video id="camera" muted playsinline aria-hidden="true"></video>
+</body>
+</html>

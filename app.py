@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, make_response, send_from_directory, abort
 import requests
 from bs4 import BeautifulSoup
 import os
@@ -56,6 +56,29 @@ def heartstring():
 @app.route("/olivia")
 def olivia():
     return render_template("olivia.html")
+
+# Michel runs entirely in the visitor's browser. These headers stop the page from loading
+# anything from, or sending anything to, any other site.
+MICHEL_CSP = (
+    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; "
+    "object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+)
+MICHEL_WASM = {"vision_wasm_internal.wasm", "ort-wasm-simd-threaded.wasm"}
+
+@app.route("/michel")
+def michel():
+    response = make_response(render_template("michel.html"))
+    response.headers["Content-Security-Policy"] = MICHEL_CSP
+    response.headers["Permissions-Policy"] = "camera=(self), microphone=()"
+    return response
+
+@app.route("/michel/wasm/<name>")
+def michel_wasm(name):
+    if name not in MICHEL_WASM:
+        abort(404)
+    response = send_from_directory("static/michel/vendor", name + ".gz", mimetype="application/wasm")
+    response.headers["Content-Encoding"] = "gzip"
+    return response
 
 @app.route("/api/test-ntfy")
 def test_ntfy():

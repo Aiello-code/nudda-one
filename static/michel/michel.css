@@ -1,0 +1,299 @@
+/* Michel's page. Brand: creme ground, charbon text, coral for the one thing he's looking at,
+   Fraunces (soft) for his voice, DM Sans for the facts. Everything round. */
+
+@font-face {
+    font-family: 'Fraunces';
+    src: url('fonts/fraunces-latin-soft-normal.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'DM Sans';
+    src: url('fonts/dm-sans-latin-wght-normal.woff2') format('woff2');
+    font-weight: 100 1000;
+    font-display: swap;
+}
+
+:root {
+    --creme: #F7F1E5;
+    --charbon: #2F3137;
+    --corail: #E8664A;
+    --sauge: #B7CBB0;
+    --sauge-body: #A3BC9E;
+    --ciel: #CFE0EE;
+    --muted: #64665F;
+    --line: rgba(47, 49, 55, 0.14);
+    color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: var(--creme);
+    color: var(--charbon);
+    font: 400 1rem/1.55 'DM Sans', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+header, footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 1.5rem/1 'Fraunces', Georgia, serif;
+    font-variation-settings: 'SOFT' 100;
+    text-decoration: none;
+}
+.back, footer a { color: var(--muted); font-size: 0.875rem; text-underline-offset: 3px; }
+
+main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: 64px;
+    align-items: start;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px 20px 40px;
+}
+
+/* ---- Michel himself ---- */
+.stage {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.robot {
+    --buzz: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 264px;
+    padding: 20px 24px 22px;
+    border-radius: 120px 120px 44px 44px;
+    background: var(--sauge-body);
+    box-shadow: inset 0 -8px 0 rgba(47, 49, 55, 0.08), 0 14px 26px rgba(47, 49, 55, 0.14);
+}
+
+/* the camera, inside the same ring of eight dots as the logo */
+.lens {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, var(--charbon) 0 9px, transparent 9.5px),
+        radial-gradient(circle at 50% 8%, var(--creme) 0 2.5px, transparent 3px),
+        radial-gradient(circle at 92% 50%, var(--creme) 0 2.5px, transparent 3px),
+        radial-gradient(circle at 50% 92%, var(--creme) 0 2.5px, transparent 3px),
+        radial-gradient(circle at 8% 50%, var(--creme) 0 2.5px, transparent 3px),
+        radial-gradient(circle at 20% 20%, var(--creme) 0 2.5px, transparent 3px),
+        radial-gradient(circle at 80% 80%, var(--creme) 0 2.5px, transparent 3px),
+        radial-gradient(circle at 20% 80%, var(--creme) 0 2.5px, transparent 3px),
+        radial-gradient(circle at 80% 20%, var(--corail) 0 3px, transparent 3.5px);
+}
+
+.bezel {
+    padding: 8px;
+    border-radius: 24px;
+    background: var(--creme);
+    line-height: 0;
+}
+#eyes {
+    width: 200px;
+    height: 200px;
+    border-radius: 14px;
+    image-rendering: pixelated;
+    background: #fff;
+}
+
+/* the vibration motor, shown as a strip that flashes coral */
+.buzz {
+    width: 120px;
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(47, 49, 55, 0.14);
+    position: relative;
+    overflow: hidden;
+}
+.buzz::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--corail);
+    opacity: var(--buzz);
+}
+.robot.buzzing { animation: buzz 0.09s linear infinite; }
+@keyframes buzz {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
+}
+
+.push {
+    width: 72px;
+    height: 72px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--corail);
+    box-shadow: 0 6px 0 #C04E36;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.06s, box-shadow 0.06s;
+}
+.push.down { transform: translateY(5px); box-shadow: 0 1px 0 #C04E36; }
+.push:focus-visible, .ghost:focus-visible, a:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--charbon);
+    outline-offset: 3px;
+}
+.robot.waking .push { animation: waking 1.2s ease-in-out infinite; }
+@keyframes waking { 50% { opacity: 0.55; } }
+
+.mood {
+    margin-top: 20px;
+    font: 500 1.625rem/1.2 'Fraunces', Georgia, serif;
+    font-variation-settings: 'SOFT' 100;
+}
+.mood-line { color: var(--muted); }
+.status {
+    min-height: 3.1em;
+    margin-top: 6px;
+    max-width: 320px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    white-space: pre-line;
+    font-variant-numeric: tabular-nums;
+}
+
+.ghost {
+    margin-top: 8px;
+    padding: 9px 18px;
+    border: 1.5px solid var(--charbon);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--charbon);
+    font: 500 0.875rem/1.2 'DM Sans', system-ui, sans-serif;
+    cursor: pointer;
+}
+.ghost:hover { background: rgba(47, 49, 55, 0.07); }
+
+/* ---- The words ---- */
+.words { min-width: 0; padding-top: 8px; }
+
+h1, h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 500;
+    text-wrap: balance;
+}
+h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1.08; letter-spacing: -0.01em; }
+h2 { font-size: 1.375rem; line-height: 1.25; margin: 36px 0 12px; }
+.intro { margin-top: 18px; font-size: 1.125rem; max-width: 34em; }
+
+ul { list-style: none; }
+.steps li, .facts li { padding: 8px 0; border-top: 1px solid var(--line); }
+.steps li:first-child, .facts li:first-child { border-top: 0; }
+
+table { width: 100%; border-collapse: collapse; }
+th { font-weight: 400; text-align: left; }
+th, td { padding: 8px 0; border-top: 1px solid var(--line); }
+tr:first-child th, tr:first-child td { border-top: 0; }
+td { text-align: right; white-space: nowrap; padding-left: 16px; font-variant-numeric: tabular-nums; }
+
+/* ---- Rapport ---- */
+.rapport {
+    margin-top: 28px;
+    padding: 20px 22px;
+    border-radius: 24px;
+    background: var(--ciel);
+}
+.rapport[hidden] { display: none; }
+.rapport h2 { margin-top: 0; }
+.rapport dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+.rapport dd {
+    font: 500 2rem/1.1 'Fraunces', Georgia, serif;
+    font-variation-settings: 'SOFT' 100;
+    font-variant-numeric: tabular-nums;
+}
+.rapport dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.rapport dt { font-size: 0.8125rem; line-height: 1.3; color: #4F5158; margin-top: 4px; }
+#r-trips { margin-top: 12px; }
+.rapport details { margin: 10px 0; }
+.rapport summary { cursor: pointer; }
+.rapport pre {
+    margin-top: 8px;
+    overflow-x: auto;
+    font: 0.75rem/1.5 ui-monospace, Consolas, monospace;
+}
+
+footer { margin-top: auto; }
+.signoff {
+    font-family: 'Fraunces', Georgia, serif;
+    font-variation-settings: 'SOFT' 100;
+    font-style: normal;
+}
+
+/* present so the browser keeps delivering frames, but never visible */
+#camera {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ---- Popped out ---- */
+body.pip {
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 12px;
+    text-align: center;
+}
+body.pip .mood { margin-top: 12px; font-size: 1.25rem; }
+body.pip .mood-line { font-size: 0.875rem; }
+
+@media (max-width: 860px) {
+    main { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 8px 16px 32px; }
+    header, footer { padding: 16px; }
+    .stage { position: static; }
+    .rapport dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .robot.buzzing, .robot.waking .push { animation: none; }
+    .push { transition: none; }
+}
