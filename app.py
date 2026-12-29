@@ -38,7 +38,15 @@ def ping():
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("home.html")
+
+# The old front page. Nothing links here and search engines are told to skip it, but anyone
+# with the address can open it.
+@app.route("/mine")
+def private_home():
+    response = make_response(render_template("private_home.html"))
+    response.headers["X-Robots-Tag"] = "noindex"
+    return response
 
 @app.route("/trump")
 def trump():
