@@ -43,9 +43,9 @@ def index():
     return render_template("home.html")
 
 # Pages for Vito alone, and the API calls behind them. The repo is public, so the password lives
-# only in the PRIVATE_PAGE_PASSWORD variable on Railway. With no variable set, they stay shut.
-PRIVATE_PAGES = {"private_home", "trump", "property_check", "heartstring"}
-PRIVATE_APIS = {"analyze_note", "generate_insights", "test_ntfy"}
+# only in the PRIVATE_PAGE_PASSWORD variable on Railway. The lock turns on once that is set.
+PRIVATE_PAGES = {"private_home", "trump", "property_check"}
+PRIVATE_APIS = {"test_ntfy"}
 PRIVATE_COOKIE = "private_pages"
 
 def private_token(password):
@@ -58,7 +58,7 @@ def require_password():
         return None
     password = os.environ.get("PRIVATE_PAGE_PASSWORD")
     if not password:
-        return "Set PRIVATE_PAGE_PASSWORD in Railway to open this page.", 503, {"Content-Type": "text/plain"}
+        return None
     cookie = request.cookies.get(PRIVATE_COOKIE, "")
     if hmac.compare_digest(cookie.encode(), private_token(password).encode()):
         return None if request.method != "POST" or request.endpoint in PRIVATE_APIS else redirect(request.path, 303)
@@ -94,7 +94,7 @@ def trump():
 def property_check():
     return render_template("property.html")
 
-@app.route("/heartstring", methods=["GET", "POST"])
+@app.route("/heartstring")
 def heartstring():
     return render_template("heartstring.html")
 
@@ -302,4 +302,4 @@ Rules:
         return jsonify({"error": str(e)})
 
 if __name__ == "__main__":
-    app.run( host="0.0.0.0", port=5000)
+    app.run(host="0.0.0.0", port=5000)
