@@ -1,6 +1,8 @@
-from flask import Flask, render_template, request, jsonify, make_response, send_from_directory, abort
+from flask import Flask, render_template, request, jsonify, make_response, redirect, send_from_directory, abort
 import requests
 from bs4 import BeautifulSoup
+import hashlib
+import hmac
 import os
 import json
 
@@ -40,20 +42,55 @@ def ping():
 def index():
     return render_template("home.html")
 
-# The old front page. Nothing links here and search engines are told to skip it, but anyone
-# with the address can open it.
-@app.route("/mine")
-def private_home():
-    response = make_response(render_template("private_home.html"))
-    response.headers["X-Robots-Tag"] = "noindex"
+# Pages for Vito alone, and the API calls behind them. The repo is public, so the password lives
+# only in the PRIVATE_PAGE_PASSWORD variable on Railway. The lock turns on once that is set.
+PRIVATE_PAGES = {"private_home", "trump", "property_check"}
+PRIVATE_APIS = {"test_ntfy"}
+PRIVATE_COOKIE = "private_pages"
+
+def private_token(password):
+    """Cookie value that proves the password was entered. Changing the password voids it."""
+    return hmac.new(password.encode(), b"private-pages", hashlib.sha256).hexdigest()
+
+@app.before_request
+def require_password():
+    if request.endpoint not in PRIVATE_PAGES | PRIVATE_APIS:
+        return None
+    password = os.environ.get("PRIVATE_PAGE_PASSWORD")
+    if not password:
+        return None
+    cookie = request.cookies.get(PRIVATE_COOKIE, "")
+    if hmac.compare_digest(cookie.encode(), private_token(password).encode()):
+        return None if request.method != "POST" or request.endpoint in PRIVATE_APIS else redirect(request.path, 303)
+    if request.endpoint in PRIVATE_APIS:
+        return jsonify({"error": "password needed"}), 401
+    if request.method != "POST":
+        return render_template("login.html", wrong=False)
+    if not hmac.compare_digest(request.form.get("password", "").encode(), password.encode()):
+        return render_template("login.html", wrong=True), 401
+    response = redirect(request.path, 303)
+    response.set_cookie(PRIVATE_COOKIE, private_token(password), max_age=90 * 24 * 3600,
+                        secure=True, httponly=True, samesite="Lax")
     return response
 
-@app.route("/trump")
+@app.after_request
+def keep_private_pages_out_of_caches(response):
+    if request.endpoint in PRIVATE_PAGES | PRIVATE_APIS:
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Robots-Tag"] = "noindex"
+    return response
+
+# The old front page. Nothing public links here.
+@app.route("/mine", methods=["GET", "POST"])
+def private_home():
+    return render_template("private_home.html")
+
+@app.route("/trump", methods=["GET", "POST"])
 def trump():
     mention_count = count_trump_mentions()
     return render_template("trump.html", mention_count=mention_count)
 
-@app.route("/property")
+@app.route("/property", methods=["GET", "POST"])
 def property_check():
     return render_template("property.html")
 
@@ -265,4 +302,4 @@ Rules:
         return jsonify({"error": str(e)})
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    app.run(host="0.0.0.0", port=5000)
